@@ -1,7 +1,7 @@
 from django.db import transaction
 from rest_framework import serializers
 
-from .models import Organization, Membership
+from .models import Organization, Membership, Invitation
 
 
 class OrganizationSerializer(serializers.ModelSerializer):
@@ -37,3 +37,34 @@ class MembershipSerializer(serializers.ModelSerializer):
     class Meta:
         model = Membership
         fields = ['id', 'email', 'first_name', 'last_name', 'role', 'joined_at']
+        
+class InvitationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Invitation
+        fields = ['id', 'email', 'role', 'created_at', 'expires_at', 'accepted']
+        read_only_fields = ['created_at', 'expires_at', 'accepted']
+
+    def validate_role(self, value):
+        # nobody can be invited as an owner
+        if value == Membership.Role.OWNER:
+            raise serializers.ValidationError("You cannot invite someone as an owner.")
+        return value
+
+    def validate_email(self, value):
+        return value.lower()
+
+    def validate(self, data):
+        org_id = self.context['view'].kwargs['org_id']
+        email = data['email']
+
+        if Membership.objects.filter(organization_id=org_id, user__email__iexact=email).exists():
+            raise serializers.ValidationError("This person is already a member.")
+
+        if Invitation.objects.filter(
+            organization_id=org_id, email=email, accepted=False
+        ).exists():
+            raise serializers.ValidationError("A pending invitation already exists for this email.")
+
+        return data
+class AcceptInvitationSerializer(serializers.Serializer):
+    token = serializers.UUIDField()
