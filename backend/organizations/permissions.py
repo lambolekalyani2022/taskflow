@@ -27,3 +27,14 @@ class IsOrgAdminOrOwner(permissions.BasePermission):
         if membership is None:
             return False
         return membership.role in (Membership.Role.OWNER, Membership.Role.ADMIN)
+    
+class IsOrgAdminOrReadOnlyMember(permissions.BasePermission):
+    """Any member can read. Only Owners and Admins can write."""
+
+    def has_permission(self, request, view):
+        membership = get_membership(request.user, view.kwargs['org_id'])
+        if membership is None:
+            return False
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return membership.role in (Membership.Role.OWNER, Membership.Role.ADMIN)
