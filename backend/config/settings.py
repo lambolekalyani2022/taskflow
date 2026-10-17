@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     'organizations',
     'projects',
     'tasks',
+    'comments',
 ]
 
 MIDDLEWARE = [
