@@ -5,6 +5,7 @@ from organizations.permissions import IsOrgMemberCanWrite
 from tasks.models import Task
 from .models import Comment
 from .serializers import CommentSerializer
+from activity.utils import log_activity
 
 
 class CommentListCreateView(generics.ListCreateAPIView):
@@ -26,3 +27,8 @@ class CommentListCreateView(generics.ListCreateAPIView):
             project__organization_id=self.kwargs['org_id'],
         )
         serializer.save(task=task, author=self.request.user)
+        log_activity(
+            task.project.organization,
+            self.request.user,
+            f"{self.request.user.email} commented on task '{task.title}'",
+        )

@@ -4,6 +4,7 @@ from organizations.models import Organization
 from organizations.permissions import IsOrgAdminOrReadOnlyMember
 from .models import Project
 from .serializers import ProjectSerializer
+from activity.utils import log_activity
 
 
 class ProjectListCreateView(generics.ListCreateAPIView):
@@ -15,7 +16,12 @@ class ProjectListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         organization = Organization.objects.get(pk=self.kwargs['org_id'])
-        serializer.save(organization=organization, created_by=self.request.user)
+        project = serializer.save(organization=organization, created_by=self.request.user)
+        log_activity(
+            organization,
+            self.request.user,
+            f"{self.request.user.email} created project '{project.name}'",
+        )
 
 
 class ProjectDetailView(generics.RetrieveUpdateDestroyAPIView):
