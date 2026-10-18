@@ -164,3 +164,5 @@ SIMPLE_JWT = {
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 DEFAULT_FROM_EMAIL = 'TaskFlow <noreply@taskflow.local>'
 FRONTEND_URL = 'http://localhost:5173'
+
+MOCK_WEBHOOK_SECRET = os.getenv("MOCK_WEBHOOK_SECRET")
