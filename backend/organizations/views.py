@@ -5,6 +5,7 @@ from django.utils import timezone
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from billing.limits import check_limit
 
 from .models import Organization, Membership, Invitation
 from .permissions import IsOrgAdminOrOwner
@@ -45,6 +46,12 @@ class InvitationListCreateView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         organization = Organization.objects.get(pk=self.kwargs['org_id'])
+        check_limit(
+            organization,
+            'members',
+            organization.memberships.count()
+            + organization.invitations.filter(accepted=False).count(),
+        )
         invitation = serializer.save(
             organization=organization,
             invited_by=self.request.user,
