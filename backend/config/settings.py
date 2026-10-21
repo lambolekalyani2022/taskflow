@@ -174,3 +174,13 @@ import sys
 
 if 'pytest' in sys.modules:
     CELERY_TASK_ALWAYS_EAGER = True
+
+from celery.schedules import crontab
+
+CELERY_TIMEZONE = 'Asia/Kolkata'
+CELERY_BEAT_SCHEDULE = {
+    'send-due-reminders-daily': {
+        'task': 'tasks.tasks.send_due_reminders',
+        'schedule': crontab(hour=9, minute=0),
+    },
+}
