@@ -1,11 +1,11 @@
 from django.conf import settings
-from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from billing.limits import check_limit
+from .tasks import send_invitation_email
 
 from .models import Organization, Membership, Invitation
 from .permissions import IsOrgAdminOrOwner
@@ -56,19 +56,8 @@ class InvitationListCreateView(generics.ListCreateAPIView):
             organization=organization,
             invited_by=self.request.user,
         )
-
-        link = f"{settings.FRONTEND_URL}/accept-invite/{invitation.token}"
-        send_mail(
-            subject=f"You're invited to join {organization.name} on TaskFlow",
-            message=(
-                f"{self.request.user.email} invited you to join "
-                f"{organization.name} as {invitation.role}.\n\n"
-                f"Accept the invitation: {link}\n\n"
-                f"This link expires in 7 days."
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[invitation.email],
-        )
+        # run after the database transaction is saved, so the worker can find the row
+        transaction.on_commit(lambda: send_invitation_email.delay(invitation.id))
         
 class AcceptInvitationView(APIView):
     permission_classes = [permissions.IsAuthenticated]
