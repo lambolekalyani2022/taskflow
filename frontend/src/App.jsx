@@ -4,6 +4,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Board from './pages/Board';
+import Workspace from './pages/Workspace';
 
 function App() {
   return (
@@ -17,6 +19,14 @@ function App() {
             <Dashboard />
           </ProtectedRoute>
         }
+      />
+      <Route
+        path="/org/:orgId"
+        element={<ProtectedRoute><Workspace /></ProtectedRoute>}
+      />
+      <Route
+        path="/org/:orgId/project/:projectId"
+        element={<ProtectedRoute><Board /></ProtectedRoute>}
       />
       <Route path="*" element={<Navigate to="/login" />} />
     </Routes>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import api from '../api/client';
 
@@ -79,9 +79,11 @@ function Dashboard() {
                 <ul className="org-list">
                     {organizations.map((org) => (
                         <li key={org.id}>
-                            <span className="org-avatar">{org.name.charAt(0).toUpperCase()}</span>
-                            <span className="org-name">{org.name}</span>
-                            <span className="role">{org.role}</span>
+                            <Link to={`/org/${org.id}`} className="org-link">
+                                <span className="org-avatar">{org.name.charAt(0).toUpperCase()}</span>
+                                <span className="org-name">{org.name}</span>
+                                <span className="role">{org.role}</span>
+                            </Link>
                         </li>
                     ))}
                 </ul>
