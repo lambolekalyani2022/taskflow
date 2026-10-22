@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import api from '../api/client';
 
@@ -24,27 +23,33 @@ function Login() {
     };
 
     return (
-        <div className="auth-card">
-            <h1>Log in to TaskFlow</h1>
-            <form onSubmit={handleSubmit}>
-                <input
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                />
-                <input
-                    type="password"
-                    placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                />
-                {error && <p className="error">{error}</p>}
-                <button type="submit">Log in</button>
-            </form>
-            <p>No account? <Link to="/register">Sign up</Link></p>
+        <div className="auth-page">
+            <div className="auth-card">
+                <div className="brand">
+                    <span className="brand-logo">T</span> TaskFlow
+                </div>
+                <h1>Log in to TaskFlow</h1>
+                <p className="subtitle">Log in to manage your workspaces.</p>
+                <form onSubmit={handleSubmit}>
+                    <input
+                        type="email"
+                        placeholder="Email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+                    <input
+                        type="password"
+                        placeholder="Password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                    />
+                    {error && <p className="error">{error}</p>}
+                    <button type="submit">Log in</button>
+                </form>
+                <p>No account? <Link to="/register">Sign up</Link></p>
+            </div>
         </div>
     );
 }

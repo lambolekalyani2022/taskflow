@@ -62,33 +62,41 @@ function Dashboard() {
     };
 
     return (
-        <div className="page">
+        <>
             <header className="topbar">
-                <h1>TaskFlow</h1>
-                <button onClick={handleLogout}>Log out</button>
+                <div className="brand">
+                    <span className="brand-logo">T</span> TaskFlow
+                </div>
+                <button className="logout-btn" onClick={handleLogout}>Log out</button>
             </header>
 
-            <h2>Your workspaces</h2>
-            {error && <p className="error">{error}</p>}
-            {organizations.length === 0 && <p>You have no workspaces yet. Create one below.</p>}
-            <ul className="org-list">
-                {organizations.map((org) => (
-                    <li key={org.id}>
-                        <strong>{org.name}</strong> <span className="role">{org.role}</span>
-                    </li>
-                ))}
-            </ul>
+            <div className="page">
+                <h2>Your workspaces</h2>
+                {error && <p className="error">{error}</p>}
+                {organizations.length === 0 && (
+                    <div className="empty">No workspaces yet. Create your first one below.</div>
+                )}
+                <ul className="org-list">
+                    {organizations.map((org) => (
+                        <li key={org.id}>
+                            <span className="org-avatar">{org.name.charAt(0).toUpperCase()}</span>
+                            <span className="org-name">{org.name}</span>
+                            <span className="role">{org.role}</span>
+                        </li>
+                    ))}
+                </ul>
 
-            <form onSubmit={handleCreate} className="inline-form">
-                <input
-                    placeholder="New workspace name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                />
-                <button type="submit">Create</button>
-            </form>
-        </div>
+                <form onSubmit={handleCreate} className="inline-form">
+                    <input
+                        placeholder="New workspace name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                    />
+                    <button type="submit">Create workspace</button>
+                </form>
+            </div>
+        </>
     );
 }
 
