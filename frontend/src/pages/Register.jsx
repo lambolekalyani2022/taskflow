@@ -1,0 +1,51 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+
+import api from '../api/client';
+
+function Register() {
+    const [form, setForm] = useState({
+        email: '',
+        username: '',
+        password: '',
+    });
+    const [error, setError] = useState('');
+    const navigate = useNavigate();
+
+    const handleChange = (event) => {
+        setForm({ ...form, [event.target.name]: event.target.value });
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        setError('');
+        try {
+            await api.post('/auth/register/', form);
+            navigate('/login');
+        } catch (err) {
+            const data = err.response?.data;
+            // show the first message the API sent back
+            const first = data ? Object.values(data)[0] : null;
+            setError(Array.isArray(first) ? first[0] : 'Registration failed.');
+        }
+    };
+
+    return (
+        <div className="auth-card">
+            <h1>Create your account</h1>
+            <form onSubmit={handleSubmit}>
+                <input name="email" type="email" placeholder="Email"
+                    value={form.email} onChange={handleChange} required />
+                <input name="username" placeholder="Username"
+                    value={form.username} onChange={handleChange} required />
+                <input name="password" type="password" placeholder="Password (min 8 characters)"
+                    value={form.password} onChange={handleChange} required />
+                {error && <p className="error">{error}</p>}
+                <button type="submit">Sign up</button>
+            </form>
+            <p>Already have an account? <Link to="/login">Log in</Link></p>
+        </div>
+    );
+}
+
+export default Register;

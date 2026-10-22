@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import api from '../api/client';
 
@@ -17,7 +18,7 @@ function Login() {
             localStorage.setItem('access', response.data.access);
             localStorage.setItem('refresh', response.data.refresh);
             navigate('/dashboard');
-        } catch (err) {
+        } catch {
             setError('Invalid email or password.');
         }
     };
@@ -43,6 +44,7 @@ function Login() {
                 {error && <p className="error">{error}</p>}
                 <button type="submit">Log in</button>
             </form>
+            <p>No account? <Link to="/register">Sign up</Link></p>
         </div>
     );
 }
