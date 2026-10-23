@@ -42,6 +42,10 @@ function Workspace() {
                     <span className="brand-logo">T</span> TaskFlow
                 </div>
                 <Link to="/dashboard" className="logout-btn">All workspaces</Link>
+                <div>
+                    <Link to={`/org/${orgId}/members`} className="logout-btn">Members</Link>{' '}
+                    <Link to="/dashboard" className="logout-btn">All workspaces</Link>
+                </div>
             </header>
 
             <div className="page">

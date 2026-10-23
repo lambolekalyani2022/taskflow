@@ -24,9 +24,12 @@ function Register() {
             navigate('/login');
         } catch (err) {
             const data = err.response?.data;
-            // show the first message the API sent back
+            if (!err.response) {
+                setError('Cannot reach the server. Is the backend running?');
+                return;
+            }
             const first = data ? Object.values(data)[0] : null;
-            setError(Array.isArray(first) ? first[0] : 'Registration failed.');
+            setError(Array.isArray(first) ? first[0] : (data?.detail || 'Registration failed.'));
         }
     };
 
@@ -54,4 +57,4 @@ function Register() {
     );
 }
 
-            export default Register;
+export default Register;

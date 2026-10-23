@@ -6,6 +6,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Board from './pages/Board';
 import Workspace from './pages/Workspace';
+import AcceptInvite from './pages/AcceptInvite';
+import Members from './pages/Members';
 
 function App() {
   return (
@@ -27,6 +29,11 @@ function App() {
       <Route
         path="/org/:orgId/project/:projectId"
         element={<ProtectedRoute><Board /></ProtectedRoute>}
+      />
+      <Route path="/accept-invite/:token" element={<AcceptInvite />} />
+      <Route
+        path="/org/:orgId/members"
+        element={<ProtectedRoute><Members /></ProtectedRoute>}
       />
       <Route path="*" element={<Navigate to="/login" />} />
     </Routes>

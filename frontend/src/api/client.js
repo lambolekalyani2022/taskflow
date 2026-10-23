@@ -5,9 +5,11 @@ const api = axios.create({
 });
 
 // attach the access token to every request, if we have one
+const PUBLIC_PATHS = ['/auth/login/', '/auth/register/'];
+
 api.interceptors.request.use((config) => {
     const token = localStorage.getItem('access');
-    if (token) {
+    if (token && !PUBLIC_PATHS.includes(config.url)) {
         config.headers.Authorization = `Bearer ${token}`;
     }
     return config;

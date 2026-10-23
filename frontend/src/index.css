@@ -328,6 +328,23 @@ a.logout-btn {
   font-family: inherit;
 }
 
+.success {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 14px;
+}
+
+.inline-form select {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  background: #fff;
+}
+
 @media (max-width: 720px) {
   .board {
     grid-template-columns: 1fr;
