@@ -8,6 +8,7 @@ function Workspace() {
     const [projects, setProjects] = useState([]);
     const [name, setName] = useState('');
     const [error, setError] = useState('');
+    const [activities, setActivities] = useState([]);
 
     useEffect(() => {
         let ignore = false;
@@ -18,6 +19,11 @@ function Workspace() {
             .catch(() => {
                 if (!ignore) setError('Could not load projects.');
             });
+        api.get(`/organizations/${orgId}/activity/`)
+            .then((response) => {
+                if (!ignore) setActivities(response.data);
+            })
+            .catch(() => { });
         return () => {
             ignore = true;
         };
@@ -72,6 +78,20 @@ function Workspace() {
                     />
                     <button type="submit">Create project</button>
                 </form>
+
+                <h2 style={{ marginTop: 32 }}>Recent activity</h2>
+                {activities.length === 0 && <div className="empty">No activity yet.</div>}
+                <ul className="activity-list">
+                    {activities.map((a) => (
+                        <li key={a.id}>
+                            <span className="activity-dot" />
+                            <div>
+                                <p>{a.message}</p>
+                                <small>{new Date(a.created_at).toLocaleString()}</small>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </>
     );

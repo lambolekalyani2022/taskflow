@@ -408,6 +408,37 @@ a.logout-btn {
 
 .comment p { margin: 4px 0 0; }
 
+.activity-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-list li {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.activity-list p {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.activity-list small {
+  color: var(--muted);
+}
+
+.activity-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
 @media (max-width: 720px) {
   .board {
     grid-template-columns: 1fr;
