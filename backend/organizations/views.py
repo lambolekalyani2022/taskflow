@@ -8,7 +8,7 @@ from billing.limits import check_limit
 from .tasks import send_invitation_email
 
 from .models import Organization, Membership, Invitation
-from .permissions import IsOrgAdminOrOwner
+from .permissions import IsOrgAdminOrOwner, IsOrgMember
 from .serializers import (
     OrganizationSerializer,
     MembershipSerializer,
@@ -97,3 +97,12 @@ class AcceptInvitationView(APIView):
             {'detail': f'You joined {invitation.organization.name} as {invitation.role}.'},
             status=status.HTTP_200_OK,
         )
+
+class AssigneeListView(generics.ListAPIView):
+    serializer_class = MembershipSerializer
+    permission_classes = [permissions.IsAuthenticated, IsOrgMember]
+
+    def get_queryset(self):
+        return Membership.objects.filter(
+            organization_id=self.kwargs['org_id']
+        ).select_related('user')
