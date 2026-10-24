@@ -8,6 +8,7 @@ import Board from './pages/Board';
 import Workspace from './pages/Workspace';
 import AcceptInvite from './pages/AcceptInvite';
 import Members from './pages/Members';
+import Billing from './pages/Billing';
 
 function App() {
   return (
@@ -34,6 +35,10 @@ function App() {
       <Route
         path="/org/:orgId/members"
         element={<ProtectedRoute><Members /></ProtectedRoute>}
+      />
+      <Route
+        path="/org/:orgId/billing"
+        element={<ProtectedRoute><Billing /></ProtectedRoute>}
       />
       <Route path="*" element={<Navigate to="/login" />} />
     </Routes>

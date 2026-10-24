@@ -439,6 +439,27 @@ a.logout-btn {
   background: var(--primary);
 }
 
+.plan-card {
+  margin-bottom: 16px;
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.plan-card p { margin: 10px 0 0; }
+
+.upgrade-btn {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 @media (max-width: 720px) {
   .board {
     grid-template-columns: 1fr;

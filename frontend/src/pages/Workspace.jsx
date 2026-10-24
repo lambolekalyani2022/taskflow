@@ -50,6 +50,7 @@ function Workspace() {
                 <Link to="/dashboard" className="logout-btn">All workspaces</Link>
                 <div>
                     <Link to={`/org/${orgId}/members`} className="logout-btn">Members</Link>{' '}
+                    <Link to={`/org/${orgId}/billing`} className="logout-btn">Billing</Link>{' '}
                     <Link to="/dashboard" className="logout-btn">All workspaces</Link>
                 </div>
             </header>

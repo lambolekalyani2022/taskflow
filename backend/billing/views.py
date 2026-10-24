@@ -9,8 +9,7 @@ from rest_framework.views import APIView
 from organizations.models import Organization, Membership
 from organizations.permissions import get_membership
 from .gateway import checkout_url_for, verify_signature
-from .models import Subscription, PaymentSession
-
+from .models import Subscription, PaymentSession, PLAN_LIMITS
 
 class CreateCheckoutSessionView(APIView):
     permission_classes = [permissions.IsAuthenticated]
@@ -75,3 +74,21 @@ class MockWebhookView(APIView):
             session.save()
 
         return Response({'detail': 'Plan upgraded to Pro.'})
+
+class BillingStatusView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, org_id):
+        membership = get_membership(request.user, org_id)
+        if membership is None:
+            return Response({'detail': 'Not a member.'}, status=status.HTTP_403_FORBIDDEN)
+
+        organization = get_object_or_404(Organization, pk=org_id)
+        subscription, _ = Subscription.objects.get_or_create(organization=organization)
+        limits = PLAN_LIMITS[subscription.plan]
+        return Response({
+            'plan': subscription.plan,
+            'role': membership.role,
+            'projects': {'used': organization.projects.count(), 'limit': limits['projects']},
+            'members': {'used': organization.memberships.count(), 'limit': limits['members']},
+        })
