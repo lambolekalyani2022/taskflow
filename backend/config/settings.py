@@ -12,8 +12,10 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
-from dotenv import load_dotenv
 from datetime import timedelta
+
+import dj_database_url
+from dotenv import load_dotenv
 
 load_dotenv()
 
@@ -188,8 +190,6 @@ CELERY_BEAT_SCHEDULE = {
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATIC_URL = 'static/'
-
-import dj_database_url
 
 if os.getenv("DATABASE_URL"):
     DATABASES['default'] = dj_database_url.parse(
