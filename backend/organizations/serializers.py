@@ -69,3 +69,11 @@ class InvitationSerializer(serializers.ModelSerializer):
         return data
 class AcceptInvitationSerializer(serializers.Serializer):
     token = serializers.UUIDField()
+    
+class MyInvitationSerializer(serializers.ModelSerializer):
+    organization_name = serializers.CharField(source='organization.name', read_only=True)
+    invited_by_email = serializers.EmailField(source='invited_by.email', read_only=True)
+
+    class Meta:
+        model = Invitation
+        fields = ['id', 'organization_name', 'invited_by_email', 'role', 'token', 'created_at', 'expires_at']

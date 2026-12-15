@@ -7,6 +7,7 @@ function Dashboard() {
     const [organizations, setOrganizations] = useState([]);
     const [name, setName] = useState('');
     const [error, setError] = useState('');
+    const [invites, setInvites] = useState([]);
     const navigate = useNavigate();
 
     const loadOrganizations = useCallback(async () => {
@@ -39,6 +40,10 @@ function Dashboard() {
                 }
             });
 
+        api.get('/organizations/my-invitations/')
+            .then((response) => { if (!ignore) setInvites(response.data); })
+            .catch(() => { });
+
         return () => {
             ignore = true;
         };
@@ -61,6 +66,21 @@ function Dashboard() {
         navigate('/login');
     };
 
+    const respond = async (invite, action) => {
+        setError('');
+        try {
+            if (action === 'accept') {
+                await api.post('/organizations/invitations/accept/', { token: invite.token });
+            } else {
+                await api.post(`/organizations/invitations/${invite.id}/reject/`);
+            }
+            setInvites(invites.filter((i) => i.id !== invite.id));
+            loadOrganizations();
+        } catch (err) {
+            setError(err.response?.data?.detail || 'Could not update the invitation.');
+        }
+    };
+
     return (
         <>
             <header className="topbar">
@@ -72,6 +92,26 @@ function Dashboard() {
 
             <div className="page">
                 <h2>Your workspaces</h2>
+                {invites.length > 0 && (
+                    <div className="invite-box">
+                        <h2>Pending invitations</h2>
+                        {invites.map((inv) => (
+                            <div key={inv.id} className="invite-row">
+                                <div>
+                                    <strong>{inv.organization_name}</strong>
+                                    <small className="muted">
+                                        {' '}as {inv.role}, invited by {inv.invited_by_email}
+                                    </small>
+                                </div>
+                                <div>
+                                    <button className="accept-btn" onClick={() => respond(inv, 'accept')}>Accept</button>{' '}
+                                    <button className="reject-btn" onClick={() => respond(inv, 'reject')}>Reject</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+                
                 {error && <p className="error">{error}</p>}
                 {organizations.length === 0 && (
                     <div className="empty">No workspaces yet. Create your first one below.</div>

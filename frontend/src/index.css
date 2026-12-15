@@ -460,6 +460,36 @@ a.logout-btn {
   cursor: pointer;
 }
 
+.invite-box {
+  margin-bottom: 24px;
+  padding: 16px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 12px;
+}
+
+.invite-box h2 { font-size: 18px; }
+
+.invite-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #fde68a;
+}
+
+.accept-btn, .reject-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.accept-btn { border: none; background: #16a34a; color: #fff; }
+.reject-btn { border: 1px solid #fca5a5; background: #fff; color: #dc2626; }
+
 @media (max-width: 720px) {
   .board {
     grid-template-columns: 1fr;

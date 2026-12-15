@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from billing.limits import check_limit
 from .tasks import send_invitation_email
+from django.db.models import Q
 
 from .models import Organization, Membership, Invitation
 from .permissions import IsOrgAdminOrOwner, IsOrgMember
@@ -14,6 +15,7 @@ from .serializers import (
     MembershipSerializer,
     InvitationSerializer,
     AcceptInvitationSerializer,
+    MyInvitationSerializer,
 )
 
 
@@ -24,8 +26,6 @@ class OrganizationListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         # only organizations the current user belongs to
         return Organization.objects.filter(memberships__user=self.request.user)
-
-
 class MemberListView(generics.ListAPIView):
     serializer_class = MembershipSerializer
     permission_classes = [permissions.IsAuthenticated, IsOrgAdminOrOwner]
@@ -106,3 +106,30 @@ class AssigneeListView(generics.ListAPIView):
         return Membership.objects.filter(
             organization_id=self.kwargs['org_id']
         ).select_related('user')
+        
+class MyInvitationListView(generics.ListAPIView):
+    serializer_class = MyInvitationSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        return Invitation.objects.filter(
+            email__iexact=self.request.user.email,
+            accepted=False,
+            expires_at__gt=timezone.now(),
+        ).select_related('organization', 'invited_by')
+
+
+class RejectInvitationView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            invitation = Invitation.objects.get(
+                pk=pk,
+                email__iexact=request.user.email,
+                accepted=False,
+            )
+        except Invitation.DoesNotExist:
+            return Response({'detail': 'Invalid invitation.'}, status=status.HTTP_404_NOT_FOUND)
+        invitation.delete()
+        return Response({'detail': 'Invitation rejected.'})
